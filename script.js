@@ -353,13 +353,18 @@
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(resizeStars, 120);
     }, { passive: true });
-    reduceMotion.addEventListener?.('change', () => {
+    const onMotionPreferenceChange = () => {
       window.cancelAnimationFrame(starRaf);
       resizeStars();
       if (!prefersReduced()) {
         starRaf = window.requestAnimationFrame(starLoop);
       }
-    });
+    };
+    if (typeof reduceMotion.addEventListener === 'function') {
+      reduceMotion.addEventListener('change', onMotionPreferenceChange);
+    } else if (typeof reduceMotion.addListener === 'function') {
+      reduceMotion.addListener(onMotionPreferenceChange);
+    }
   }
 
   /* ------------------------------------------------------------------
@@ -606,6 +611,7 @@
   function enterSite() {
     if (entered) return;
     entered = true;
+    window.__birthdayReady = true;
 
     if (enterBtn) {
       enterBtn.disabled = true;
@@ -772,6 +778,22 @@
         blowCandles();
       }
     });
+
+    // Older QQ / Android WebViews may not implement Pointer Events.
+    if (!('PointerEvent' in window)) {
+      wishBtn.addEventListener('touchstart', (event) => {
+        if (event.touches && event.touches.length === 1) {
+          event.preventDefault();
+          startCharge();
+        }
+      }, { passive: false });
+
+      ['touchend', 'touchcancel'].forEach((eventName) => {
+        wishBtn.addEventListener(eventName, () => {
+          if (charging) stopCharge(true);
+        });
+      });
+    }
   }
 
   /* ------------------------------------------------------------------
@@ -812,7 +834,13 @@
   const scrollCue = $('#scrollCue');
   if (scrollCue) {
     scrollCue.addEventListener('click', () => {
-      $('#letter')?.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'start' });
+      const letterSection = $('#letter');
+      if (letterSection) {
+        letterSection.scrollIntoView({
+          behavior: prefersReduced() ? 'auto' : 'smooth',
+          block: 'start'
+        });
+      }
     });
   }
 
