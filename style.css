@@ -19,8 +19,8 @@
   --gold-deep: #d4a653;
   --lilac: #bca7ef;
   --ink: #392832;
-  --serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", "SimSun", serif;
-  --sans: "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", "SimSun", "Noto Serif", serif;
+  --sans: "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "Noto Sans", system-ui, sans-serif;
   --hand: "Kaiti SC", "STKaiti", "KaiTi", "FangSong", serif;
   --head-pad: clamp(20px, 5vw, 44px);
   --max: 1120px;
@@ -49,12 +49,15 @@ body {
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.65;
+  overflow-x: hidden;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
 }
 
 body.is-locked {
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
 }
@@ -630,6 +633,7 @@ main:focus { outline: none; }
   position: relative;
   display: flex;
   align-items: center;
+  min-height: 100vh;
   min-height: 100svh;
   padding: clamp(102px, 13vh, 142px) var(--head-pad) clamp(74px, 9vh, 100px);
   overflow: hidden;
@@ -1167,6 +1171,7 @@ body.wish-made .wish-status { color: rgba(245, 209, 139, .8); }
   width: 100%;
   padding: 8px max(var(--head-pad), calc((100vw - 340px) / 2)) 26px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -1916,6 +1921,7 @@ body.wish-made .wish-status { color: rgba(245, 209, 139, .8); }
 /* ---------- tablet / desktop ---------- */
 @media (min-width: 900px) {
   .hero {
+    min-height: 100vh;
     min-height: 100svh;
     padding-top: 118px;
     padding-bottom: 84px;
@@ -2093,3 +2099,56 @@ body.wish-made .wish-status { color: rgba(245, 209, 139, .8); }
 .no-js .hero__roman,
 .no-js .hero__sub,
 .no-js .cake-stage { opacity: 1; transform: none; }
+
+/* ---------- legacy mobile browser fallbacks ---------- */
+@supports not (inset: 0) {
+  .aurora,
+  #starfield,
+  .grain,
+  .fx-canvas,
+  .intro,
+  .intro::after,
+  .hero__orbit-ring,
+  .letter::after,
+  .envelope__back,
+  .envelope__front,
+  .ticket__face,
+  .sky-panel::before {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+  .letter::after { top: 10px; right: 10px; bottom: 10px; left: 10px; }
+  .ticket__face::after { top: 8px; right: 8px; bottom: 8px; left: 8px; }
+  .letter__seal::before { top: 12px; right: 12px; bottom: 12px; left: 12px; }
+  .wish-btn__fill { top: 0; right: 0; bottom: 0; left: 0; }
+  .wish-btn__ring { top: -5px; right: -5px; bottom: -5px; left: -5px; }
+  .wish-star::before { top: 8px; right: 8px; bottom: 8px; left: 8px; }
+  .moon::after { top: -9px; right: -9px; bottom: -9px; left: -9px; }
+  .envelope__seal { transform: translate(-50%, -50%); }
+  .pass::after { top: 7px; right: 7px; bottom: 7px; left: 7px; }
+}
+@supports not (aspect-ratio: 1.56) {
+  .envelope { height: min(47.4vw, 192px); }
+}
+@supports not (aspect-ratio: 1 / 1) {
+  .sky-map { height: min(78vw, 500px); min-height: 260px; }
+  .hero__orbit { height: min(94vw, 560px); }
+  .cake-halo { height: min(92vw, 410px); }
+  .finale__glow { height: min(120vw, 960px); }
+  .sky-map__heart { height: 57%; }
+}
+@media (min-width: 900px) {
+  @supports not (aspect-ratio: 1.56) {
+    .envelope { height: 218px; }
+  }
+}
+@supports not (gap: 1px) {
+  .finale__actions > * + * { margin-top: 11px; }
+}
+@media (min-width: 900px) {
+  @supports not (gap: 1px) {
+    .finale__actions > * + * { margin-top: 0; margin-left: 13px; }
+  }
+}
